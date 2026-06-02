@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- All log output to the console by default -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Dev profile: Log to console -->
+    <springProfile name="dev">
+        <root level="DEBUG">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+        <logger name="com.bt4" level="DEBUG"/>
+    </springProfile>
+
+    <!-- Prod profile: Log to rolling file -->
+    <springProfile name="prod">
+        <!-- Rolling File Appender - 10MB per file, maximum 30 days -->
+        <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <!-- File location and naming pattern -->
+            <file>logs/app.log</file>
+
+            <!-- Encoder with pattern -->
+            <encoder>
+                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+
+            <!-- Rolling policy - size and time based -->
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- File naming pattern for archived logs -->
+                <!-- Format: app.2026-06-02.0.log.zip, app.2026-06-02.1.log.zip, etc. -->
+                <fileNamePattern>logs/app.%d{yyyy-MM-dd}.%i.log.zip</fileNamePattern>
+
+                <!-- Maximum file size: 10 MB -->
+                <maxFileSize>10MB</maxFileSize>
+
+                <!-- Maximum history: 30 days -->
+                <maxHistory>30</maxHistory>
+
+                <!-- Total size limit: 300 MB (optional, prevents total size from exceeding limit) -->
+                <!-- <totalSizeCap>300MB</totalSizeCap> -->
+            </rollingPolicy>
+        </appender>
+
+        <!-- Root logger for prod -->
+        <root level="INFO">
+            <appender-ref ref="FILE"/>
+        </root>
+
+        <!-- Application specific logger -->
+        <logger name="com.bt4" level="INFO"/>
+    </springProfile>
+
+    <!-- Default configuration -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
+
